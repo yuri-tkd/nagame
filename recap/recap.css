@@ -1,0 +1,92 @@
+@font-face { font-family: "FS Zen"; font-weight: 700; src: url("../fonts/zen-700.woff2") format("woff2"); }
+@font-face { font-family: "FS Inter"; font-weight: 400; src: url("../fonts/inter-400.woff2") format("woff2"); }
+@font-face { font-family: "FS Inter"; font-weight: 600; src: url("../fonts/inter-600.woff2") format("woff2"); }
+@font-face { font-family: "FS Inter"; font-weight: 700; src: url("../fonts/inter-700.woff2") format("woff2"); }
+
+:root {
+  --maroon: #9e3b40; --mustard: #e8ae2e; --green: #4d7c42; --orange: #e2702c;
+  --sage: #b9c48a; --beige: #f6ead0; --ink: #33241a; --brown: #6b4a33; --navy: #26375a;
+}
+
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--back, var(--mustard)); color: var(--front, var(--ink));
+  font-family: "FS Inter", system-ui, sans-serif; transition: background 0.5s ease;
+}
+
+/* One screen. It was drawn at 400 x 680, and recap.js zooms it to fit the window */
+#stage {
+  position: relative; box-sizing: border-box; width: 400px; height: 680px; flex-shrink: 0; overflow: hidden;
+  padding: 24px 28px 28px; display: flex; flex-direction: column; gap: 20px;
+}
+.dots { display: flex; gap: 6px; }
+.dots span { flex: 1; height: 5px; border-radius: 3px; background: var(--done); }
+.dots span.later { opacity: 0.25; }
+.month { margin: 0; font-size: 14px; font-weight: 700; }
+.middle { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--gap, 20px); }
+
+h1 {
+  margin: 0; font-family: "FS Zen", "FS Inter", system-ui, sans-serif; font-weight: 700; font-size: 36px;
+  line-height: 1.15; text-wrap: balance; animation: rise 0.8s ease both;
+}
+.text { margin: 0; font-size: 16px; line-height: 1.5; animation: rise 0.8s ease 0.3s both; }
+svg { flex-shrink: 0; font-family: "FS Inter", system-ui, sans-serif; }
+
+button {
+  flex-shrink: 0; height: 48px; border: 0; border-radius: 24px; background: var(--button); color: var(--button-text);
+  font: 700 15px "FS Inter", system-ui, sans-serif; cursor: pointer;
+}
+button:focus-visible { outline: 3px solid var(--front); outline-offset: 3px; }
+
+/* Screen 3: the longest video */
+.pop { animation: popin 0.55s cubic-bezier(.3, 1.7, .5, 1) var(--at) both; }
+.time { position: relative; align-self: flex-start; }
+.time p {
+  margin: 0; font-family: "FS Zen", "FS Inter", system-ui, sans-serif; font-weight: 700; line-height: 1;
+  background: linear-gradient(105deg, var(--mustard) 0 40%, #fffbe8 50%, var(--mustard) 60% 100%);
+  background-size: 300% 100%; background-position: 0% 0; background-clip: text; color: transparent;
+  animation: shine 2.6s ease-in-out 3.5s infinite both;
+}
+.time svg { position: absolute; overflow: visible; }
+.paper {
+  padding: 18px 20px; border-radius: 20px; background: var(--beige); color: var(--ink);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.paper h2 {
+  margin: 0; font-size: 20px; line-height: 1.25; overflow: hidden; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+.paper p { margin: 0; font-size: 14px; }
+
+/* Screen 4: the comparison bars */
+.bars { padding: 20px; border-radius: 24px; gap: 16px; }
+.bar { display: flex; flex-direction: column; gap: 6px; }
+.bar div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; }
+.bar i { min-width: 8px; height: 24px; border-radius: 12px; transform-origin: left; animation: growx 1.4s ease both; }
+.bars .note { font-size: 12px; line-height: 1.5; }
+
+/* Screen 6: week by week */
+.weeks { padding: 10px 12px 8px; border-radius: 18px; gap: 4px; }
+.weeks h2 { font-size: 14px; }
+.weeks .columns { display: flex; height: 82px; }
+.weeks .column { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; font-size: 11px; }
+.weeks .column b { font-size: 12px; font-weight: 600; }
+.weeks .column i { width: 36px; border-radius: 8px 8px 0 0; transform-origin: bottom; animation: grow 0.8s ease both; }
+
+/* The goodbye after "Done" */
+.bye {
+  position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; text-align: center;
+  background: var(--back); animation: byein 0.6s ease both;
+}
+.bye p { margin: 0; font-family: "FS Zen", "FS Inter", system-ui, sans-serif; font-weight: 700; font-size: 32px; line-height: 1.5; animation: byesay 3.4s ease 0.4s both; }
+@keyframes byein { from { opacity: 0; } }
+@keyframes byesay {
+  0% { opacity: 0; transform: translateY(14px); }
+  18%, 74% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Nagame - settings</title>
+  <link rel="icon" href="icons/icon-32.png">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <!-- PAGE 1: SETTINGS (right-click the icon, then Options) -->
+  <main id="homePage">
+    <header>
+      <strong>Nagame</strong>
+      <label class="switch" title="Turn on or off">
+        <input type="checkbox" id="onSwitch">
+        <span></span>
+      </label>
+    </header>
+    <p id="statusText" class="big-text"></p>
+    <p id="roundText" class="small-text"></p>
+    <button id="progressButton" class="main-button">Progress</button>
+
+    <details open>
+      <summary>Your data</summary>
+      <div class="row">
+        <select id="periodSelect">
+          <option value="day">Today</option>
+          <option value="week">Last 7 days</option>
+          <option value="month">Last 30 days</option>
+          <option value="year">Last 12 months</option>
+          <option value="all" selected>All</option>
+        </select>
+        <button id="downloadButton">Download CSV</button>
+      </div>
+      <p id="rowCountText" class="small-text"></p>
+      <p id="lastSavedText" class="small-text"></p>
+      <p id="installedText" class="small-text"></p>
+      <!-- Test buttons: only for the developer. People who install from the store never see them -->
+      <div id="testButtons" class="row" hidden>
+        <button id="recapButton">Preview recap</button>
+        <button id="cardButton">Show recap card</button>
+        <button id="welcomeButton">Show welcome again</button>
+      </div>
+      <p id="welcomeText" class="small-text" hidden>Go to a YouTube tab to see it.</p>
+    </details>
+    <p><a href="privacy.html" target="_blank">Privacy Policy</a></p>
+  </main>
+
+  <!-- PAGE 2: PROGRESS -->
+  <main id="progressPage" hidden>
+    <header>
+      <button id="backButton" class="back" title="Back">&larr;</button>
+      <strong>Progress</strong>
+      <span></span>
+    </header>
+    <div class="tabs">
+      <button data-range="day" class="active">Today</button>
+      <button data-range="week">Week</button>
+      <button data-range="month">Month</button>
+    </div>
+    <h2>What you watched</h2>
+    <div id="bubbleChart"></div>
+    <h2>How long your videos were</h2>
+    <div id="lengthChart"></div>
+  </main>
+
+  <script src="charts.js"></script>
+  <script src="recap/when.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

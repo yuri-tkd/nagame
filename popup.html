@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Only the on/off switch, on purpose: you shouldn't have to think about progress -->
+  <div class="row">
+    <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <h1>Nagame</h1>
+    <button id="onSwitch" type="button" role="switch" aria-checked="false" aria-label="Nagame on or off"><span></span></button>
+  </div>
+  <button id="recapButton" type="button" hidden></button>
+  <p id="refreshText" hidden>Please refresh YouTube to keep recording.</p>
+
+  <script src="connect.js"></script>
+  <script src="recap/when.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

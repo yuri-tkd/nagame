@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Nagame",
+  "version": "1.0",
+  "description": "Slowly hides short videos from YouTube recommendations, up to 10 minutes.",
+  "permissions": ["storage", "scripting"],
+  "host_permissions": ["https://www.youtube.com/*"],
+  "background": { "service_worker": "background.js" },
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "action": {
+    "default_title": "Nagame",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" },
+    "default_popup": "popup.html"
+  },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "web_accessible_resources": [
+    { "resources": ["fonts/*.woff2", "recap/recap.html", "privacy.html"], "matches": ["https://www.youtube.com/*"] }
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["genre.js", "content.js", "welcome.js", "recap/when.js", "recap/card.js"],
+      "css": ["style.css"]
+    }
+  ]
+}

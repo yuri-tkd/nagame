@@ -1,0 +1,4 @@
+/* Videos that are too short get this class, and disappear. */
+.focus-steps-hidden {
+  display: none !important;
+}

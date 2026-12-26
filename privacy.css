@@ -1,0 +1,15 @@
+/* The Privacy Policy page */
+@font-face { font-family: "FS Zen"; font-weight: 700; src: url("fonts/zen-700.woff2") format("woff2"); }
+@font-face { font-family: "FS Inter"; font-weight: 400; src: url("fonts/inter-400.woff2") format("woff2"); }
+@font-face { font-family: "FS Inter"; font-weight: 600; src: url("fonts/inter-600.woff2") format("woff2"); }
+
+body { margin: 0; background: #f9f5ec; color: #33241a; font: 400 16px/1.7 "FS Inter", system-ui, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 64px 24px 96px; }
+h1, h2 { font-family: "FS Zen", "FS Inter", system-ui, sans-serif; font-weight: 700; }
+h1 { margin: 16px 0 0; font-size: 36px; line-height: 1.25; }
+h2 { margin: 40px 0 8px; font-size: 21px; }
+strong { font-weight: 600; }
+.date { margin: 6px 0 28px; color: #6b5646; font-size: 14px; }
+.short { padding: 20px 24px; border-radius: 12px; background: #f6ead0; font-weight: 600; }
+ul { margin: 8px 0; padding-left: 22px; }
+li { margin: 6px 0; }
