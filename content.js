@@ -1,4 +1,4 @@
-// NAGAME - version 1.0
+// NAGAME - version 1.1
 // Runs quietly on YouTube. Apart from the first-time welcome (welcome.js)
 // and the monthly recap card (recap/card.js), nothing shows on the page. Click the extension's icon to turn it on or off.
 
@@ -67,10 +67,10 @@ function formatTime(seconds) {
 }
 
 // ---------- 3. HIDE SHORT VIDEOS ----------
-// Turns "3:30" into 210 and "1:02:05" into 3725
+// Turns "3:30" into 210 and "1:02:05" into 3725. Some languages write 3.30 instead of 3:30.
 function readTime(text) {
   let seconds = 0;
-  for (const part of text.split(":")) seconds = seconds * 60 + Number(part);
+  for (const part of text.split(/[:.]/)) seconds = seconds * 60 + Number(part);
   return seconds;
 }
 
@@ -78,7 +78,7 @@ function readTime(text) {
 function getCardLength(card) {
   for (const label of card.querySelectorAll('[class*="badge" i], [class*="time-status" i]')) {
     const text = label.textContent.trim();
-    if (/^(\d+:)?\d{1,2}:\d{2}$/.test(text)) return readTime(text);
+    if (/^(\d+[:.])?\d{1,2}[:.]\d{2}$/.test(text)) return readTime(text);
   }
   return null; // no label (live streams, playlists, ads), so we leave it alone
 }
@@ -126,8 +126,9 @@ function hideShortVideos() {
     row.classList.toggle("focus-steps-hidden", allHidden);
   }
 
-  // The Shorts button in the menu goes last
-  for (const link of document.querySelectorAll('ytd-guide-entry-renderer a[title="Shorts"], ytd-mini-guide-entry-renderer a[href^="/shorts"]')) {
+  // The Shorts button in the menu goes last. Its name changes with the language (ショート in Japanese),
+  // so we also look for its place: right after Home, and the only one there without an address.
+  for (const link of document.querySelectorAll('ytd-guide-entry-renderer a[title="Shorts"], ytd-guide-entry-renderer:has(a[href="/"]) + ytd-guide-entry-renderer a[title]:not([href]), ytd-mini-guide-entry-renderer a[href^="/shorts"]')) {
     link.classList.toggle("focus-steps-hidden", shortsHidden === 1);
   }
 }

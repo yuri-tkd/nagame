@@ -24,6 +24,11 @@ function formatAmount(seconds) {
   return Math.floor(minutes / 60) + "h " + (minutes % 60) + "m";
 }
 
+// Labels on the left side of the chart. 90 -> "1:30", because "2m" would be wrong
+function formatStep(seconds) {
+  return seconds > 60 && seconds % 60 !== 0 ? formatTime(seconds) : formatAmount(seconds);
+}
+
 function showEmpty(box, text) {
   box.replaceChildren();
   const note = document.createElement("div");
@@ -148,7 +153,7 @@ function drawLengths(box, points, minimum) {
   // Light grid lines with minute labels
   for (let value = 0; value <= top; value += step) {
     addShape("line", { class: "grid", x1: pad.left, x2: W - pad.right, y1: yOf(value), y2: yOf(value) }, svg);
-    addShape("text", { class: "axis-text", x: pad.left - 6, y: yOf(value) + 3, "text-anchor": "end" }, svg).textContent = formatAmount(value);
+    addShape("text", { class: "axis-text", x: pad.left - 6, y: yOf(value) + 3, "text-anchor": "end" }, svg).textContent = formatStep(value);
   }
 
   // The area and the line

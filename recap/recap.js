@@ -181,17 +181,21 @@ function show(number) {
   if (screen.after) screen.after();
 }
 
+// Opening the recap counts as seeing it, so the card on YouTube goes away even if you close the tab early.
+// The button in the popup still opens it again.
+async function markSeen() {
+  if (preview || !recap.finished) return;
+  const saved = await chrome.storage.local.get("recapSeen");
+  if (!saved.recapSeen || saved.recapSeen < recap.month) await chrome.storage.local.set({ recapSeen: recap.month });
+  chrome.runtime.sendMessage({ type: "checkRecap" }).catch(function () {}); // removes the dot on the icon
+}
+
 // "Great job!" fades in and out, then the tab closes by itself
-async function finish() {
+function finish() {
   const bye = document.createElement("div");
   bye.className = "bye";
   bye.innerHTML = '<p role="status">Great job!<br>See you in a month!</p>';
   document.body.append(bye);
-  if (!preview) {
-    const saved = await chrome.storage.local.get("recapSeen");
-    if (!saved.recapSeen || saved.recapSeen < recap.month) await chrome.storage.local.set({ recapSeen: recap.month });
-    chrome.runtime.sendMessage({ type: "checkRecap" }).catch(function () {});
-  }
   setTimeout(async function () {
     const tab = await chrome.tabs.getCurrent();
     if (tab) chrome.tabs.remove(tab.id);
@@ -220,5 +224,6 @@ async function start() {
   screens = planScreens();
   if (recap.top) slimeFrames = makeSlimes(slimeSizes());
   show(0);
+  markSeen();
 }
 start();
