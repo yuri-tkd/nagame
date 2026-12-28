@@ -72,7 +72,8 @@
     state.on = true;
     state.savedBy = "welcome";
     // savesChannels: you agreed to the policy that includes channel names (version 1.2 and later)
-    const changes = { state: state, welcomed: true, savesChannels: true, agreedAt: new Date().toISOString() };
+    // countsCleared: the same for the number of hidden videos (version 1.3 and later)
+    const changes = { state: state, welcomed: true, savesChannels: true, countsCleared: true, agreedAt: new Date().toISOString() };
     if (!saved.installedAt) changes.installedAt = new Date().toISOString();
     await chrome.storage.local.set(changes);
   }

@@ -8,6 +8,10 @@ chrome.runtime.onStartup.addListener(updateDot);
 
 chrome.runtime.onMessage.addListener(function (message, sender, answer) {
   if (message.type === "checkRecap") updateDot();
+  if (message.type === "cleared") {
+    clearedQueue = clearedQueue.then(() => addCleared(message.day, message.count)).then(() => answer("saved"), () => answer("failed"));
+    return true;
+  }
   if (message.type === "openRecap") {
     // Open it right next to the YouTube tab, in the same window
     chrome.tabs.create({ url: chrome.runtime.getURL(message.page), windowId: sender.tab.windowId, index: sender.tab.index + 1, active: true })
@@ -15,6 +19,15 @@ chrome.runtime.onMessage.addListener(function (message, sender, answer) {
     return true; // the answer comes a moment later
   }
 });
+
+// How many videos were hidden each day: { "2026-12-28": 14 }. One at a time, so no number gets lost.
+let clearedQueue = Promise.resolve();
+async function addCleared(day, count) {
+  const saved = await chrome.storage.local.get("cleared");
+  const cleared = saved.cleared || {};
+  cleared[day] = (cleared[day] || 0) + count;
+  await chrome.storage.local.set({ cleared: cleared });
+}
 
 // A small dot on the icon while a recap is waiting
 async function updateDot() {

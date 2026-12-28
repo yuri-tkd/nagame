@@ -1,4 +1,4 @@
-// NAGAME - version 1.2
+// NAGAME - version 1.3
 // Runs quietly on YouTube. Apart from the first-time welcome (welcome.js)
 // and the monthly recap card (recap/card.js), nothing shows on the page. Click the extension's icon to turn it on or off.
 
@@ -24,7 +24,7 @@ const ONE_RAISE_PER_DAY = true;  // false = the minimum can go up many times a d
 
 // ---------- 2. WHAT THE APP REMEMBERS (saved in your browser) ----------
 let state = {
-  version: 4,
+  version: 5,
   on: false,          // is the app activated?
   minimum: 0,         // videos shorter than this (in seconds) are hidden
   round: [],          // videos counted in this round
@@ -37,6 +37,8 @@ let state = {
 let agreed = false;
 // Channel names are saved only if you agreed to the policy that mentions them
 let savesChannels = false;
+// The number of hidden videos is counted only if you agreed in version 1.3 or later, or pressed "Start counting"
+let countsCleared = false;
 function isActive() {
   return state.on && agreed;
 }
@@ -146,6 +148,7 @@ function hideShortVideos() {
     const hide = ((active && length !== null && length < state.minimum) ||
       (shortLink !== null && isShortHidden(shortLink, shortsHidden))) && !isAllowedChannel(card);
     card.classList.toggle("focus-steps-hidden", hide);
+    if (hide) countCleared(card, shortLink);
   }
 
   // A row of Shorts disappears when every Short in it is hidden, so no empty row is left
@@ -159,6 +162,43 @@ function hideShortVideos() {
   // so we also look for its place: right after Home, and the only one there without an address.
   for (const link of document.querySelectorAll('ytd-guide-entry-renderer a[title="Shorts"], ytd-guide-entry-renderer:has(a[href="/"]) + ytd-guide-entry-renderer a[title]:not([href]), ytd-mini-guide-entry-renderer a[href^="/shorts"]')) {
     link.classList.toggle("focus-steps-hidden", shortsHidden === 1);
+  }
+}
+
+// Counts each hidden video once a day in this tab. Only the number is saved, never which videos.
+let clearedDay = getDayName();
+let clearedIds = new Set();
+let clearedWaiting = 0;
+let clearedSending = false;
+function getDayName() {
+  const now = new Date();
+  return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+}
+
+function countCleared(card, shortLink) {
+  if (!countsCleared) return;
+  const link = shortLink || card.querySelector('a[href*="/watch?v="]');
+  if (!link) return;
+  const address = new URL(link.getAttribute("href"), location.origin);
+  const id = shortLink ? address.pathname.split("/")[2] : address.searchParams.get("v");
+  if (!id || clearedIds.has(id)) return;
+  clearedIds.add(id);
+  clearedWaiting = clearedWaiting + 1;
+}
+
+// background.js adds the numbers up, so two YouTube tabs can't overwrite each other
+function saveCleared() {
+  const today = getDayName();
+  if (clearedWaiting > 0 && !clearedSending) {
+    const count = clearedWaiting;
+    clearedSending = true;
+    chrome.runtime.sendMessage({ type: "cleared", day: clearedDay, count: count })
+      .then(function (answer) { if (answer === "saved") clearedWaiting = clearedWaiting - count; })
+      .catch(function () {}) // try again next second
+      .finally(function () { clearedSending = false; });
+  } else if (clearedWaiting === 0 && clearedDay !== today) {
+    clearedDay = today;
+    clearedIds = new Set();
   }
 }
 
@@ -420,7 +460,7 @@ function countVideo(record) {
 
 // ---------- 8. UPGRADE OLDER DATA ----------
 function upgrade(saved) {
-  if (saved.version >= 4) return saved;
+  if (saved.version >= 5) return saved;
   const next = saved.version >= 3 ? Object.assign({}, saved) : upgradeFrom02(saved);
   // Version 0.9.3 changed what "complete" means, so older videos follow the new rule too.
   // Videos from version 0.2 have no watch time, so they stay blank.
@@ -428,7 +468,12 @@ function upgrade(saved) {
     if (typeof record.watched_seconds !== "number" || typeof record.furthest_seconds !== "number") return record;
     return Object.assign({}, record, { status: isComplete(record) ? "complete" : "partial" });
   });
-  next.version = 4;
+  // Version 1.3 knows more genre words, so videos left in "Other" are sorted again by their title
+  next.history = next.history.map(function (record) {
+    if (record.genre !== "Other" || !record.title) return record;
+    return Object.assign({}, record, { genre: guessGenre({ title: record.title, category: record.category }) });
+  });
+  next.version = 5;
   return next;
 }
 
@@ -468,6 +513,7 @@ chrome.storage.onChanged.addListener(function (changes) {
     agreed = Boolean(changes.agreedAt.newValue);
     hideShortVideos();
   }
+  if (changes.countsCleared) countsCleared = Boolean(changes.countsCleared.newValue);
   if (changes.savesChannels) savesChannels = Boolean(changes.savesChannels.newValue);
   if (changes.allowedChannels) {
     allowedChannels = readChannels(changes.allowedChannels.newValue);
@@ -495,7 +541,8 @@ window.addEventListener("pagehide", function () {
   if (isActive()) save();
 });
 
-chrome.storage.local.get(["state", "agreedAt", "allowedChannels", "savesChannels"]).then(function (saved) {
+chrome.storage.local.get(["state", "agreedAt", "allowedChannels", "savesChannels", "countsCleared"]).then(function (saved) {
+  countsCleared = Boolean(saved.countsCleared);
   savesChannels = Boolean(saved.savesChannels);
   allowedChannels = readChannels(saved.allowedChannels);
   agreed = Boolean(saved.agreedAt);
@@ -513,6 +560,7 @@ chrome.storage.local.get(["state", "agreedAt", "allowedChannels", "savesChannels
     if (isDisconnected()) return;
     checkWatching();
     fillMissingGenre();
+    saveCleared();
     hideShortVideos();
   }, 1000);
 });

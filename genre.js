@@ -4,10 +4,10 @@
 //
 // To improve it, just add words to these lists (small letters only).
 const GENRE_WORDS = {
-  "Gaming": ["gameplay", "walkthrough", "playthrough", "let's play", "gta", "gta 5", "gta v", "grand theft auto", "minecraft", "fortnite", "roblox", "elden ring", "valorant", "league of legends", "pokemon", "zelda", "mario", "call of duty", "fifa", "ps5", "nintendo", "xbox", "boss fight", "speedrun", "video game", "gamer", "esports", "genshin", "honkai", "ゲーム", "ゲーム実況", "原神", "スプラトゥーン", "マイクラ"],
+  "Gaming": ["gaming", "funnygaming", "gameplay", "walkthrough", "playthrough", "let's play", "gta", "gta 5", "gta v", "grand theft auto", "minecraft", "fortnite", "roblox", "elden ring", "valorant", "league of legends", "pokemon", "zelda", "mario", "call of duty", "fifa", "ps5", "nintendo", "xbox", "boss fight", "speedrun", "video game", "gamer", "esports", "genshin", "honkai", "ゲーム", "ゲーム実況", "原神", "スプラトゥーン", "マイクラ"],
   "Music": ["official mv", "mv", "m/v", "music video", "official video", "official audio", "lyrics", "lyric video", "cover song", "duet", "karaoke", "concert", "live performance", "song", "songs", "album", "remix", "jpop", "kpop", "vocaloid", "hatsune miku", "miku", "guitar", "piano", "歌ってみた", "音楽", "ライブ映像", "主題歌"],
-  "Movies & TV": ["movie", "movies", "film", "netflix", "trailer", "cinema", "marvel", "avengers", "mcu", "disney", "pixar", "hbo", "movie review", "movie scene", "spoiler", "film review", "director", "tv show", "映画", "ドラマ", "予告"],
-  "Anime & VTubers": ["anime", "manga", "one piece", "jujutsu kaisen", "chainsaw man", "naruto", "demon slayer", "attack on titan", "frieren", "hololive", "nijisanji", "vtuber", "vtubers", "アニメ", "ホロライブ", "にじさんじ", "漫画", "呪術廻戦", "メダリスト"],
+  "Movies & TV": ["tvshow", "movie", "movies", "film", "netflix", "trailer", "cinema", "marvel", "avengers", "mcu", "disney", "pixar", "hbo", "movie review", "movie scene", "spoiler", "film review", "director", "tv show", "映画", "ドラマ", "予告"],
+  "Anime & VTubers": ["chainsawman", "anime", "manga", "one piece", "jujutsu kaisen", "chainsaw man", "naruto", "demon slayer", "attack on titan", "frieren", "hololive", "nijisanji", "vtuber", "vtubers", "アニメ", "ホロライブ", "にじさんじ", "漫画", "呪術廻戦", "メダリスト"],
   "Sports": ["highlights", "premier league", "nba", "nfl", "mlb", "ufc", "football", "soccer", "basketball", "baseball", "tennis", "boxing", "olympics", "champions league", "world cup", "figure skating", "figureskating", "iceskating", "skating", "野球", "サッカー", "大谷", "フィギュアスケート"],
   "Fitness & Health": ["workout", "gym", "fitness", "bodybuilding", "exercise", "exercises", "dumbbell", "weight loss", "muscle", "stretching", "yoga", "筋トレ", "ダイエット"],
   "News & Politics": ["breaking news", "election", "president", "government", "politics", "congress", "ニュース", "政治", "選挙", "政府", "速報"],
@@ -17,7 +17,7 @@ const GENRE_WORDS = {
   "Cars": ["bmw", "e92", "m3", "porsche", "toyota", "honda", "mercedes", "ferrari", "supercar", "car review", "drift", "horsepower", "test drive", "車"],
   "Food": ["food", "street food", "recipe", "cooking", "restaurant", "mukbang", "ramen", "sushi", "chef", "eating", "kfc", "mcdonald's", "baking", "料理", "ラーメン", "グルメ", "レシピ"],
   "Travel & Vlogs": ["vlog", "travel", "travel guide", "walking tour", "trip", "itinerary", "day in my life", "day in the life", "hotel", "first time in", "旅行", "日常"],
-  "Comedy": ["comedy", "stand up", "standup", "stand up comedy", "comedian", "skit", "parody", "sketch comedy", "お笑い", "コント"],
+  "Comedy": ["comedy", "stand up", "standup", "stand up comedy", "comedian", "skit", "parody", "sketch comedy", "funny", "funniest", "laughing", "hilarious", "funnymoments", "月曜から夜ふかし", "ガキの使い", "芸人", "面白", "おもしろ", "お笑い", "コント"],
   "Entertainment": ["ishowspeed", "kai cenat", "mrbeast", "irl stream", "irl", "just chatting", "twitch clips", "prank", "challenge", "celebrity", "talk show", "reality show", "podcast", "joe rogan", "interview"],
   "Self-improvement": ["productivity", "doomscrolling", "dopamine", "attention span", "how to focus", "short form", "discipline", "habits", "motivation", "self improvement", "study tips", "screen time"]
 };
