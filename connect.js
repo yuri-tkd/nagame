@@ -18,7 +18,7 @@ async function connectTabs() {
     }
     try {
       await chrome.scripting.insertCSS({ target: { tabId: tab.id }, files: ["style.css"] });
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["genre.js", "content.js", "welcome.js", "recap/when.js", "recap/card.js"] });
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["genre.js", "content.js", "channels.js", "welcome.js", "recap/when.js", "recap/card.js"] });
     } catch (error) {
       allConnected = false;
     }

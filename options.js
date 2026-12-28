@@ -81,6 +81,12 @@ byId("onSwitch").addEventListener("change", function () {
 
 byId("periodSelect").addEventListener("change", showHome);
 
+// ---------- CHANNELS TO NEVER HIDE ----------
+const pickerStyle = document.createElement("style");
+pickerStyle.textContent = PICKER_STYLE;
+document.head.appendChild(pickerStyle);
+showPicker(byId("channelPicker"), function () {}); // see channels.js
+
 // ---------- DEVELOPER DATA (CSV) ----------
 // Puts text in quotes, so commas in titles don't break the file
 function csvText(value) {
@@ -102,14 +108,14 @@ function localTime(iso) {
 byId("downloadButton").addEventListener("click", function () {
   const columns = ["first_watched", "last_watched", "video_id", "title", "category", "genre", "type",
     "length_seconds", "watched_seconds", "background_seconds", "stopped_at_seconds", "progress", "status",
-    "counted", "minimum_seconds"];
+    "counted", "minimum_seconds", "channel"];
   const lines = [columns.join(",")];
   for (const r of rowsIn(byId("periodSelect").value)) {
     lines.push([
       csvText(localTime(r.first_watched)), csvText(localTime(r.last_watched)), csvText(r.id),
       csvText(r.title), csvText(r.category), csvText(r.genre), csvText(r.type), csvText(r.length_seconds),
       csvText(r.watched_seconds), csvText(r.background_seconds), csvText(r.stopped_at_seconds), csvText(r.progress),
-      csvText(r.status), csvText(r.counted), csvText(r.minimum_seconds)
+      csvText(r.status), csvText(r.counted), csvText(r.minimum_seconds), csvText(r.channel)
     ].join(","));
   }
   // "\uFEFF" helps Excel read Japanese titles correctly

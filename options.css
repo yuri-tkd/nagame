@@ -108,3 +108,6 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 #welcomeText { margin-top: 8px; }
 a { color: var(--text-secondary); }
 [hidden] { display: none !important; }
+
+#channelPicker { color: var(--text-primary); --picker-field: var(--surface); --picker-line: var(--line); --picker-hover: var(--surface-2); --picker-focus: var(--accent); }
+#channelPicker + .small-text { margin-top: 8px; }

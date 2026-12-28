@@ -1,5 +1,5 @@
 // WELCOME - the card you see only the first time, on top of YouTube.
-// Quote -> "Let's begin" -> one short message fades in and out -> the card closes.
+// Quote -> "Let's begin" -> channels to never hide (optional) -> one short message -> the card closes.
 // It runs next to content.js on every YouTube page, and does nothing once you've seen it.
 
 (function () {
@@ -32,6 +32,10 @@
       animation: say 5s ease 0.7s both; }
     .out { animation: leave 0.7s ease both; pointer-events: none; }
     .gone { animation: leave 0.9s ease both; }
+    h2 { font-family: "FS Zen", "FS Inter", system-ui, sans-serif; font-size: clamp(20px, 2vw, 28px); line-height: 1.35; margin: 0; text-wrap: balance; }
+    .hint { font-size: 14px; color: #6b5646; margin: 10px 0 0; }
+    .step { width: 100%; --picker-field: #fdf7e8; --picker-line: #c9b896; --picker-hover: #f0e2c2; --picker-focus: #33241a; }
+    .next { margin-top: 24px; }
     @keyframes rise { from { opacity: 0; transform: translate(-50%, calc(-50% + 24px)); } }
     @keyframes say { 0% { opacity: 0; } 20%, 82% { opacity: 1; } 100% { opacity: 0; } }
     @keyframes leave { to { opacity: 0; visibility: hidden; } }
@@ -67,7 +71,8 @@
     const state = saved.state || { version: 3, on: false, minimum: 0, round: [], history: [], lastRaiseDay: "" };
     state.on = true;
     state.savedBy = "welcome";
-    const changes = { state: state, welcomed: true, agreedAt: new Date().toISOString() };
+    // savesChannels: you agreed to the policy that includes channel names (version 1.2 and later)
+    const changes = { state: state, welcomed: true, savesChannels: true, agreedAt: new Date().toISOString() };
     if (!saved.installedAt) changes.installedAt = new Date().toISOString();
     await chrome.storage.local.set(changes);
   }
@@ -75,6 +80,32 @@
   function close() {
     if (host) host.remove();
     host = null;
+  }
+
+  // The last message fades in and out, then the card closes
+  function finish(card, screen) {
+    make("p", "note", "Just watch like you always do. Your feed will slowly change with you.", card);
+    setTimeout(function () { screen.className = "gone"; }, 5700);
+    setTimeout(close, 6600);
+  }
+
+  // Optional: channels that are never hidden. The same list is on the settings page.
+  async function askChannels(card, screen) {
+    const step = make("div", "step", "", card);
+    make("h2", "", "Any channels you never want hidden?", step);
+    make("p", "hint", "Optional. Up to 5.", step);
+    const place = make("div", "", "", step);
+    const button = make("button", "next", "Skip", step);
+    button.type = "button";
+    button.addEventListener("click", function () {
+      if (step.className === "out") return;
+      step.className = "out";
+      finish(card, screen);
+    });
+    const box = await showPicker(place, function (picked) { // see channels.js
+      button.textContent = picked.length > 0 ? "Done" : "Skip";
+    });
+    box.focus({ preventScroll: true });
   }
 
   function show() {
@@ -89,7 +120,7 @@
     // Nothing covers the page around the card, so you can still click YouTube
     host.style.cssText = "position: fixed; inset: 0; z-index: 2147483647; pointer-events: none;";
     const root = host.attachShadow({ mode: "open" });
-    make("style", "", STYLE, root);
+    make("style", "", STYLE + PICKER_STYLE, root);
     const screen = make("div", "", "", root);
     const card = make("div", "card", "", screen);
     card.tabIndex = -1; // lets the keyboard start here without ringing the button
@@ -114,12 +145,12 @@
       clicked = true;
       begin();
       first.className = "out";
-      make("p", "note", "Just watch like you always do. Your feed will slowly change with you.", card);
-      setTimeout(function () { screen.className = "gone"; }, 5700);
-      setTimeout(close, 6600);
+      askChannels(card, screen);
     });
     // Keys pressed on the card shouldn't also pause or skip the video behind it
-    host.addEventListener("keydown", event => event.stopPropagation());
+    for (const type of ["keydown", "keypress", "keyup"]) {
+      host.addEventListener(type, event => event.stopPropagation());
+    }
 
     document.body.appendChild(host);
     card.focus({ preventScroll: true });

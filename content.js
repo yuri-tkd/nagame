@@ -1,4 +1,4 @@
-// NAGAME - version 1.1
+// NAGAME - version 1.2
 // Runs quietly on YouTube. Apart from the first-time welcome (welcome.js)
 // and the monthly recap card (recap/card.js), nothing shows on the page. Click the extension's icon to turn it on or off.
 
@@ -17,6 +17,7 @@ const COUNT_AFTER_PART = 0.7;    // a video counts after you watch 70% of it...
 const COUNT_AFTER_SECONDS = 600; // ...or 10 minutes of it, whichever comes first
 const COMPLETE_AT = 0.9;         // "complete" = you reached 90% of the video...
 const COMPLETE_WATCHED = 0.7;    // ...and really watched 70% of it (so skipping to the end is not enough)
+const MAX_CHANNELS = 5;          // how many channels can be never hidden
 const SAVE_AFTER_SECONDS = 5;    // videos you leave within 5 seconds are not saved
 const DAY_STARTS_AT = 4;         // a new day starts at 4 AM, so one late night is one day (same number in options.js)
 const ONE_RAISE_PER_DAY = true;  // false = the minimum can go up many times a day
@@ -34,6 +35,8 @@ let state = {
 // Nothing is saved or hidden until you click "Let's begin" on the welcome card,
 // even if the app was turned on some other way.
 let agreed = false;
+// Channel names are saved only if you agreed to the policy that mentions them
+let savesChannels = false;
 function isActive() {
   return state.on && agreed;
 }
@@ -83,6 +86,30 @@ function getCardLength(card) {
   return null; // no label (live streams, playlists, ads), so we leave it alone
 }
 
+// Channels you picked are never hidden (see channels.js)
+let allowedChannels = [];
+function readChannels(list) {
+  if (!Array.isArray(list)) return [];
+  return list.slice(0, MAX_CHANNELS).map(channel => ({
+    name: channel.name.trim().toLowerCase(),
+    handle: (channel.handle || "").toLowerCase()
+  }));
+}
+
+// The home page links to the channel. The list next to a video only shows its name.
+function isAllowedChannel(card) {
+  if (allowedChannels.length === 0) return false;
+  for (const part of card.querySelectorAll("*")) {
+    const text = part.textContent.trim().toLowerCase();
+    if (allowedChannels.some(channel => channel.name === text)) return true;
+    const address = part.getAttribute("href") || "";
+    if (!address.startsWith("/@")) continue;
+    const handle = decodeURIComponent(address.split(/[/?]/)[1]).toLowerCase();
+    if (allowedChannels.some(channel => channel.handle === handle)) return true;
+  }
+  return false;
+}
+
 // How many Shorts should be hidden right now? 0 = none, 0.5 = half, 1 = all
 function getShortsHidden() {
   let part = 0;
@@ -106,6 +133,8 @@ function isShortHidden(link, part) {
 }
 
 function hideShortVideos() {
+  document.documentElement.classList.toggle("focus-steps-no-scroll", isScrollStopped());
+
   // Only the home page and the list next to a video. Search results stay untouched.
   const recommendationPage = location.pathname === "/" || location.pathname === "/watch";
   const active = isActive() && recommendationPage;
@@ -114,8 +143,8 @@ function hideShortVideos() {
   for (const card of document.querySelectorAll("ytd-rich-item-renderer, ytd-compact-video-renderer, yt-lockup-view-model, ytd-reel-item-renderer, ytm-shorts-lockup-view-model-v2")) {
     const length = getCardLength(card);
     const shortLink = card.querySelector('a[href^="/shorts/"]');
-    const hide = (active && length !== null && length < state.minimum) ||
-      (shortLink !== null && isShortHidden(shortLink, shortsHidden));
+    const hide = ((active && length !== null && length < state.minimum) ||
+      (shortLink !== null && isShortHidden(shortLink, shortsHidden))) && !isAllowedChannel(card);
     card.classList.toggle("focus-steps-hidden", hide);
   }
 
@@ -131,6 +160,30 @@ function hideShortVideos() {
   for (const link of document.querySelectorAll('ytd-guide-entry-renderer a[title="Shorts"], ytd-guide-entry-renderer:has(a[href="/"]) + ytd-guide-entry-renderer a[title]:not([href]), ytd-mini-guide-entry-renderer a[href^="/shorts"]')) {
     link.classList.toggle("focus-steps-hidden", shortsHidden === 1);
   }
+}
+
+// ---------- 3b. NO ENDLESS SCROLLING ----------
+// Once Shorts are fully hidden (1:30), a Short you open still plays, but you can't move on to the next one.
+function isScrollStopped() {
+  return Boolean(chrome.runtime && chrome.runtime.id) && isActive() &&
+    location.pathname.startsWith("/shorts/") && getShortsHidden() === 1;
+}
+
+// Comments, the description and pop-up menus still scroll, and typing still works
+function isInPanel(target) {
+  return Boolean(target.closest && target.closest("ytd-engagement-panel-section-list-renderer, ytd-comments, ytd-popup-container, tp-yt-paper-dialog, ytd-guide-renderer, #focus-steps-welcome, input, textarea, [contenteditable]"));
+}
+
+function stopScroll(event) {
+  if (!isScrollStopped() || event.ctrlKey || event.metaKey) return; // Ctrl + scroll zooms the page
+  if (event.type === "keydown" && !["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(event.key)) return;
+  if (isInPanel(event.target)) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}
+
+for (const type of ["wheel", "touchmove", "keydown"]) {
+  window.addEventListener(type, stopScroll, { capture: true, passive: false });
 }
 
 // ---------- 4. FIND OUT ABOUT A VIDEO (title, length, genre) ----------
@@ -163,6 +216,7 @@ function loadVideoInfo(id) {
       const category = findText(categoryPart, "category") || "Other";
       videoInfo[id] = {
         title: title,
+        channel: findText(details, "author") || "",
         length: Number(findText(details, "lengthSeconds")) || 0,
         category: category,
         genre: guessGenre({ // see genre.js
@@ -283,6 +337,7 @@ function checkWatching() {
       status: "partial",
       counted: false,
       minimum_seconds: state.minimum,
+      channel: savesChannels ? info.channel || "" : "",
       first_watched: now,
       last_watched: now
     };
@@ -413,6 +468,11 @@ chrome.storage.onChanged.addListener(function (changes) {
     agreed = Boolean(changes.agreedAt.newValue);
     hideShortVideos();
   }
+  if (changes.savesChannels) savesChannels = Boolean(changes.savesChannels.newValue);
+  if (changes.allowedChannels) {
+    allowedChannels = readChannels(changes.allowedChannels.newValue);
+    hideShortVideos();
+  }
   const next = changes.state && changes.state.newValue;
   if (next && next.savedBy !== TAB_NAME) {
     // Two tabs can play at once: keep this tab's own video row
@@ -435,7 +495,9 @@ window.addEventListener("pagehide", function () {
   if (isActive()) save();
 });
 
-chrome.storage.local.get(["state", "agreedAt"]).then(function (saved) {
+chrome.storage.local.get(["state", "agreedAt", "allowedChannels", "savesChannels"]).then(function (saved) {
+  savesChannels = Boolean(saved.savesChannels);
+  allowedChannels = readChannels(saved.allowedChannels);
   agreed = Boolean(saved.agreedAt);
   if (saved.state) {
     const upgraded = upgrade(saved.state);

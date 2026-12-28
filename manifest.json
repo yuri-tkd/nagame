@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Nagame",
-  "version": "1.1",
+  "version": "1.2",
   "description": "Slowly hides short videos from YouTube recommendations, up to 10 minutes.",
   "permissions": ["storage", "unlimitedStorage", "scripting"],
   "host_permissions": ["https://www.youtube.com/*"],
@@ -19,7 +19,7 @@
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*"],
-      "js": ["genre.js", "content.js", "welcome.js", "recap/when.js", "recap/card.js"],
+      "js": ["genre.js", "content.js", "channels.js", "welcome.js", "recap/when.js", "recap/card.js"],
       "css": ["style.css"]
     }
   ]

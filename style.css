@@ -2,3 +2,12 @@
 .focus-steps-hidden {
   display: none !important;
 }
+
+/* On a Short, once Shorts are fully hidden: no up/down arrows and no scrolling to the next one */
+.focus-steps-no-scroll #navigation-button-up,
+.focus-steps-no-scroll #navigation-button-down {
+  display: none !important;
+}
+.focus-steps-no-scroll #shorts-container {
+  overflow: hidden !important;
+}
